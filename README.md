@@ -47,7 +47,7 @@ Google Calendar → 該日曆「設定」→「整合日曆」→ **日曆 ID**
 | `TARGET_LANG` | | 目標語言。Google 用 `en`；OpenAI 用 `English`。預設已對應 |
 | `SOURCE_LANG` | | 來源語言，預設 `zh-TW`；填 `auto` 可自動偵測 |
 | `OPENAI_API_KEY` | 選填 | 只有 `TRANSLATOR=openai` 時需要 |
-| `OPENAI_MODEL` | | 預設 `gpt-4o-mini` |
+| `OPENAI_MODEL` | | 預設 `gpt-6-luna` |
 | `PAST_DAYS` | | 第一次/重置後往回抓幾天，預設 `1` |
 
 ### 4. 先乾跑驗證（建議）
@@ -80,5 +80,5 @@ Google Calendar → 該日曆「設定」→「整合日曆」→ **日曆 ID**
 - **刪除**：A 的 event 被刪或取消，對應的 B 鏡像會一起刪掉。
 - **單向保護**：只讀 A、寫 B；B 被手動改動**不會**回寫 A（之後 A 再變動時 B 會被覆寫回翻譯結果）。
 - **換引擎/語言後**：建議執行一次 `resetSync` 再 `syncCalendars`，讓既有事件重新依新設定翻譯。
-- **成本**：`google` 完全免費；`openai` 依 token 計費，`gpt-4o-mini` 很便宜，而且只在文字真的有變時才呼叫。
+- **成本**：`google` 完全免費；`openai` 依 token 計費（預設 `gpt-6-luna`，定位為高頻率聚焦任務），而且只在文字真的有變時才呼叫。
 - **權限**：`appsscript.json` 已要求 `calendar`（讀寫日曆）、`script.external_request`（呼叫 OpenAI）、`script.scriptapp`（建立觸發器）。

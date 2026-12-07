@@ -16,7 +16,7 @@
  *   TARGET_LANG         目標語言，預設 "en"（給 Google）/ "English"（給 OpenAI 用）
  *   SOURCE_LANG         來源語言，預設 "zh-TW"。設 "auto" 可自動偵測
  *   OPENAI_API_KEY      只有 TRANSLATOR=openai 時需要
- *   OPENAI_MODEL        預設 "gpt-4o-mini"
+ *   OPENAI_MODEL        預設 "gpt-6-luna"
  *   PAST_DAYS           第一次 / 重置後的全量同步要往回抓幾天，預設 "1"
  * ---------------------------------------------------------------------------
  */
@@ -40,7 +40,7 @@ function getConfig_() {
     targetLang: p.TARGET_LANG || (translator === 'openai' ? 'English' : 'en'),
     sourceLang: p.SOURCE_LANG || 'zh-TW',
     openaiKey: p.OPENAI_API_KEY || '',
-    openaiModel: p.OPENAI_MODEL || 'gpt-4o-mini',
+    openaiModel: p.OPENAI_MODEL || 'gpt-6-luna',
     pastDays: parseInt(p.PAST_DAYS || '1', 10)
   };
 }

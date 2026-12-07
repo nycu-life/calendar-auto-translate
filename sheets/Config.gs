@@ -19,7 +19,7 @@ var CONFIG_ROWS = [
   ['TRANSLATOR', 'google', '翻譯引擎：google（免費）或 openai（GPT）'],
   ['TARGET_LANG', 'en', '目標語言。Google 用 en；OpenAI 用 English'],
   ['SOURCE_LANG', 'zh-TW', '來源語言，填 auto 可自動偵測'],
-  ['OPENAI_MODEL', 'gpt-4o-mini', 'OpenAI 模型（API key 請設在指令碼屬性 OPENAI_API_KEY）'],
+  ['OPENAI_MODEL', 'gpt-6-luna', 'OpenAI 模型（API key 請設在指令碼屬性 OPENAI_API_KEY）'],
   ['PAST_DAYS', '1', '第一次/重置後往回抓幾天']
 ];
 
@@ -50,7 +50,7 @@ function getConfig_() {
     targetLang: m.TARGET_LANG || (translator === 'openai' ? 'English' : 'en'),
     sourceLang: m.SOURCE_LANG || 'zh-TW',
     openaiKey: openaiKey,
-    openaiModel: m.OPENAI_MODEL || 'gpt-4o-mini',
+    openaiModel: m.OPENAI_MODEL || 'gpt-6-luna',
     pastDays: parseInt(m.PAST_DAYS || '1', 10) || 1
   };
 }
