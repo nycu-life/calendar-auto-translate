@@ -10,9 +10,9 @@
 - **執行環境**：Google Apps Script（跑在 Google 雲端，免自架伺服器）
 - **翻譯引擎**：可切換 `google`（內建 `LanguageApp`，免費免 key）或 `openai`（GPT，品質/語氣較好）
 - **變動偵測**：Calendar API 增量同步（sync token），只處理有變動的事件
-- **綁定**：`extendedProperties.private`
-  - B 的 event：`sourceId` / `sourceCalId` → 指回 A
-  - A 的 event：`mirrorId` / `mirrorCalId` → 指向 B
+- **綁定**：記在鏡像 B 的 `extendedProperties.private`
+  - B 的 event：`sourceId` / `sourceCalId` → 指回來源 A
+  - 不寫入來源 A（來源常是唯讀的共用／群組日曆）；靠 B 的 `sourceId` 對照即可
 
 ## 檔案
 

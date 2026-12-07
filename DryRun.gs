@@ -80,11 +80,10 @@ function dryRunN(limit) {
     if (mirror) {
       counts.update++;
       lines.push('動作      : UPDATE 鏡像 ' + mirror.id + (reused ? '（沿用舊譯文）' : '（重新翻譯）'));
-      lines.push('綁定      : A.mirrorId=' + (getPriv_(event, 'mirrorId') || '(尚未回寫)') +
-                 '  ↔  B.sourceId=' + getPriv_(mirror, 'sourceId'));
+      lines.push('綁定      : B.sourceId=' + getPriv_(mirror, 'sourceId') + ' → 指回 A');
     } else {
       counts.create++;
-      lines.push('動作      : CREATE 新鏡像（並回寫 A.mirrorId）');
+      lines.push('動作      : CREATE 新鏡像（B 記 sourceId 指回 A）');
     }
     lines.push('B.summary : ' + translated.summary);
     if (event.description) {

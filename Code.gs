@@ -4,10 +4,10 @@
  * 把來源日曆 (A) 的 event 翻譯 (中 → 英) 後同步到目標日曆 (B)。
  * A 新增 / 修改 / 刪除時，B 會自動跟著更新。
  *
- * 兩邊的 event 在 metadata (extendedProperties.private) 互相綁定：
- *   B 的 event   記 sourceId / sourceCalId  → 指回 A
- *   A 的 event   記 mirrorId / mirrorCalId  → 指向 B
- * 這樣就能明確對照「這兩個 event 是同一件事」。
+ * 綁定記在鏡像 B 的 metadata (extendedProperties.private)：
+ *   B 的 event   記 sourceId / sourceCalId  → 指回來源 A
+ * 不寫入來源 A（來源常是他人共用/群組日曆，唯讀無法寫）。
+ * 靠 B 的 sourceId 即可明確對照「這兩個 event 是同一件事」。
  *
  * 設定全部放在 Script Properties（專案設定 → 指令碼屬性），不要寫死在程式裡：
  *   SOURCE_CALENDAR_ID  來源日曆 A 的 ID（必填）
@@ -167,7 +167,6 @@ function handleEvent_(event, cfg) {
   } else {
     var created = Calendar.Events.insert(resource, cfg.targetCal);
     Logger.log('建立鏡像 ' + created.id);
-    linkBackToSource_(event, created.id, cfg); // A 回記 B 的 id
   }
 }
 
@@ -179,20 +178,6 @@ function findMirror_(targetCal, sourceId) {
     maxResults: 1
   });
   return (resp.items && resp.items.length) ? resp.items[0] : null;
-}
-
-/** 在來源事件 A 上寫入指向鏡像 B 的 metadata（合併既有 private 屬性，不覆蓋）。 */
-function linkBackToSource_(event, mirrorId, cfg) {
-  var priv = (event.extendedProperties && event.extendedProperties.private) || {};
-  if (priv.mirrorId === mirrorId) return;
-  priv.mirrorId = mirrorId;
-  priv.mirrorCalId = cfg.targetCal;
-  try {
-    Calendar.Events.patch({ extendedProperties: { private: priv } },
-                          cfg.sourceCal, event.id);
-  } catch (e) {
-    Logger.log('回寫來源 metadata 失敗（不影響鏡像）: ' + e);
-  }
 }
 
 // --- 小工具 -----------------------------------------------------------------

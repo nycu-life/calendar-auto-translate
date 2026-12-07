@@ -76,60 +76,68 @@ function handleEvent_(event, cfg, dryRun) {
   if (event.status === 'cancelled') {
     if (mirror) {
       if (!dryRun) Calendar.Events.remove(cfg.targetCal, mirror.id);
-      mapRow_(event, mirror, cfg, dryRun ? '將刪除' : '已刪除');
+      mapRow_(event, mirror, cfg, dryRun ? '將刪除' : '已刪除', getPriv_(mirror, 'mtSum'));
       return 'delete';
     }
     return 'skip';
   }
 
+  // 人工覆寫（對照分頁第 4、5 欄）：填了就用、不被機器翻譯蓋掉。
+  var override = getOverride_(event.id);
+
   var textHash = md5_([event.summary || '', event.description || '',
                        cfg.translator, cfg.targetLang].join('\u0001'));
-  var fullHash = md5_([textHash, stamp_(event.start), stamp_(event.end),
+  var fullHash = md5_([textHash, override.summary, override.description,
+                       stamp_(event.start), stamp_(event.end),
                        event.location || ''].join('\u0001'));
 
   if (mirror && getPriv_(mirror, 'fullHash') === fullHash) {
-    mapRow_(event, mirror, cfg, '無變動');
+    mapRow_(event, mirror, cfg, override.summary ? '無變動（已覆寫）' : '無變動',
+            getPriv_(mirror, 'mtSum'));
     return 'skip';
   }
 
-  var reused = mirror && getPriv_(mirror, 'textHash') === textHash;
-  var translated = reused
-    ? { summary: mirror.summary, description: mirror.description || '' }
+  // 機器翻譯：來源文字沒變就沿用上次快取（存在鏡像 metadata），否則重翻。
+  var hasDesc = (event.description || '') !== '';
+  var canReuse = mirror && getPriv_(mirror, 'textHash') === textHash &&
+                 getPriv_(mirror, 'mtSum') !== null &&
+                 (!hasDesc || getPriv_(mirror, 'mtDesc') !== null);
+  var mt = canReuse
+    ? { summary: getPriv_(mirror, 'mtSum') || '', description: getPriv_(mirror, 'mtDesc') || '' }
     : translateEvent_(event.summary || '', event.description || '', cfg);
 
+  // 實際寫到 B 的內容：有覆寫用覆寫，否則用機器翻譯。
+  var effSummary = override.summary || mt.summary;
+  var effDescription = override.description || mt.description;
+
+  var priv = {
+    sourceId: event.id, sourceCalId: cfg.sourceCal,
+    textHash: textHash, fullHash: fullHash,
+    mtSum: (mt.summary || '').substring(0, 1024)
+  };
+  if ((mt.description || '').length <= 1000) priv.mtDesc = mt.description || '';
+
   var resource = {
-    summary: translated.summary,
-    description: translated.description,
+    summary: effSummary,
+    description: effDescription,
     start: event.start,
     end: event.end,
     location: event.location || undefined,
-    extendedProperties: {
-      private: { sourceId: event.id, sourceCalId: cfg.sourceCal, textHash: textHash, fullHash: fullHash }
-    }
+    extendedProperties: { private: priv }
   };
+
+  var statusTag = override.summary || override.description ? '（已覆寫）' : '';
 
   if (mirror) {
     if (!dryRun) Calendar.Events.patch(resource, cfg.targetCal, mirror.id);
-    mapRow_(event, mergeForRow_(mirror, translated), cfg, dryRun ? '將更新' : '已更新');
+    mapRow_(event, mirror, cfg, (dryRun ? '將更新' : '已更新') + statusTag, mt.summary);
     return 'update';
   } else {
-    var created = resource;
-    if (!dryRun) {
-      created = Calendar.Events.insert(resource, cfg.targetCal);
-      linkBackToSource_(event, created.id, cfg);
-    }
-    mapRow_(event, mergeForRow_(created, translated), cfg, dryRun ? '將新建' : '已新建');
+    var created = dryRun ? { id: '(dry-run)', htmlLink: '' }
+                         : Calendar.Events.insert(resource, cfg.targetCal);
+    mapRow_(event, created, cfg, (dryRun ? '將新建' : '已新建') + statusTag, mt.summary);
     return 'create';
   }
-}
-
-function mergeForRow_(mirrorLike, translated) {
-  return {
-    id: mirrorLike.id || '(dry-run)',
-    htmlLink: mirrorLike.htmlLink || '',
-    summary: translated.summary,
-    description: translated.description
-  };
 }
 
 /* --- Calendar 共用小工具（與 code 版相同）--------------------------------- */
@@ -139,15 +147,6 @@ function findMirror_(targetCal, sourceId) {
     privateExtendedProperty: 'sourceId=' + sourceId, showDeleted: false, maxResults: 1
   });
   return (resp.items && resp.items.length) ? resp.items[0] : null;
-}
-
-function linkBackToSource_(event, mirrorId, cfg) {
-  var priv = (event.extendedProperties && event.extendedProperties.private) || {};
-  if (priv.mirrorId === mirrorId) return;
-  priv.mirrorId = mirrorId; priv.mirrorCalId = cfg.targetCal;
-  try {
-    Calendar.Events.patch({ extendedProperties: { private: priv } }, cfg.sourceCal, event.id);
-  } catch (e) { log_('回寫來源 metadata 失敗（不影響鏡像）: ' + e); }
 }
 
 function getPriv_(ev, key) {

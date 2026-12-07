@@ -4,7 +4,7 @@
 
 var TRIGGER_FN = 'syncScheduled';
 
-/** 開啟試算表時自動建立選單。 */
+/** 開啟試算表時自動建立選單，並確保三個分頁存在（讓複製來的副本開箱即用）。 */
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('日曆翻譯')
@@ -18,6 +18,44 @@ function onOpen() {
     .addItem('重置同步（下次做全量）', 'menuResetSync')
     .addItem('初始化分頁', 'menuSetup')
     .addToUi();
+  // 只用 SpreadsheetApp（同檔案操作），simple trigger 免授權即可執行。
+  try { ensureSheets_(); } catch (e) { /* 首次可能受限，改由選單手動初始化 */ }
+}
+
+/** 建立/補齊「設定／對照／紀錄」三個分頁（不需日曆授權）。 */
+function ensureSheets_() {
+  var ss = SpreadsheetApp.getActive();
+
+  var cfg = ss.getSheetByName(SHEET_CONFIG);
+  if (!cfg) {
+    cfg = ss.insertSheet(SHEET_CONFIG, 0);
+    cfg.getRange(1, 1, 1, 3).setValues([['設定項', '值', '說明']])
+      .setFontWeight('bold').setBackground('#1a73e8').setFontColor('#ffffff');
+    cfg.getRange(2, 1, CONFIG_ROWS.length, 3).setValues(CONFIG_ROWS);
+    cfg.setColumnWidth(1, 180); cfg.setColumnWidth(2, 320); cfg.setColumnWidth(3, 420);
+    cfg.setFrozenRows(1);
+  } else {
+    var existing = {};
+    var last = cfg.getLastRow();
+    if (last >= 2) cfg.getRange(2, 1, last - 1, 1).getValues()
+      .forEach(function (r) { existing[String(r[0]).trim()] = true; });
+    CONFIG_ROWS.forEach(function (row) { if (!existing[row[0]]) cfg.appendRow(row); });
+  }
+
+  var map = ss.getSheetByName(SHEET_MAP);
+  if (!map) initMapSheet_(ss.insertSheet(SHEET_MAP));
+  else if (!mapHeaderMatches_(map)) initMapSheet_(map); // 欄位改版 → 重建表頭
+
+  logSheet_();
+
+  // 移除複製新檔時殘留的空白預設分頁（Sheet1 / 工作表1）。
+  ss.getSheets().forEach(function (s) {
+    var n = s.getName();
+    if ((n === 'Sheet1' || n === '工作表1') && s.getLastRow() === 0 &&
+        ss.getSheets().length > 1) {
+      ss.deleteSheet(s);
+    }
+  });
 }
 
 function toast_(msg, title) {
@@ -81,32 +119,9 @@ function menuResetSync() {
 
 /** 建立/補齊「設定」「對照」「紀錄」三個分頁。 */
 function menuSetup() {
-  var ss = SpreadsheetApp.getActive();
-
-  var cfg = ss.getSheetByName(SHEET_CONFIG);
-  if (!cfg) {
-    cfg = ss.insertSheet(SHEET_CONFIG, 0);
-    cfg.getRange(1, 1, 1, 3).setValues([['設定項', '值', '說明']])
-      .setFontWeight('bold').setBackground('#1a73e8').setFontColor('#ffffff');
-    cfg.getRange(2, 1, CONFIG_ROWS.length, 3).setValues(CONFIG_ROWS);
-    cfg.setColumnWidth(1, 180); cfg.setColumnWidth(2, 320); cfg.setColumnWidth(3, 360);
-    cfg.setFrozenRows(1);
-  } else {
-    // 補上缺少的設定列（保留既有值）
-    var existing = {};
-    var last = cfg.getLastRow();
-    if (last >= 2) cfg.getRange(2, 1, last - 1, 1).getValues()
-      .forEach(function (r) { existing[String(r[0]).trim()] = true; });
-    CONFIG_ROWS.forEach(function (row) {
-      if (!existing[row[0]]) cfg.appendRow(row);
-    });
-  }
-
-  if (!ss.getSheetByName(SHEET_MAP)) initMapSheet_(ss.insertSheet(SHEET_MAP));
-  logSheet_();
-
+  ensureSheets_();
   SpreadsheetApp.flush();
-  alert_('分頁已就緒：\n• 設定 — 填入日曆 ID 等設定\n• 對照 — 同步後自動列出兩邊事件\n• 紀錄 — 執行紀錄\n\n' +
-         '請到「設定」分頁填 SOURCE_CALENDAR_ID 與 TARGET_CALENDAR_ID，' +
-         '再執行「乾跑預覽」。');
+  alert_('分頁已就緒：\n• 設定 — 填入日曆 ID 等設定\n• 對照 — 同步後自動列出兩邊事件；' +
+         '「覆寫標題／覆寫內文」兩欄填了就以你填的為準\n• 紀錄 — 執行紀錄\n\n' +
+         '請到「設定」分頁填 SOURCE_CALENDAR_ID 與 TARGET_CALENDAR_ID，再執行「乾跑預覽」。');
 }
