@@ -1,0 +1,4 @@
+# clasp — 綁定特定 Google 帳號/專案，不進公用 repo
+.clasp.json
+.clasprc.json
+node_modules/
