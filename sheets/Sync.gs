@@ -76,7 +76,7 @@ function handleEvent_(event, cfg, dryRun) {
   if (event.status === 'cancelled') {
     if (mirror) {
       if (!dryRun) Calendar.Events.remove(cfg.targetCal, mirror.id);
-      mapRow_(event, mirror, cfg, dryRun ? '🗑 將刪除' : '🗑 已刪除');
+      mapRow_(event, mirror, cfg, dryRun ? '將刪除' : '已刪除');
       return 'delete';
     }
     return 'skip';
@@ -88,7 +88,7 @@ function handleEvent_(event, cfg, dryRun) {
                        event.location || ''].join('\u0001'));
 
   if (mirror && getPriv_(mirror, 'fullHash') === fullHash) {
-    mapRow_(event, mirror, cfg, '⏭ 無變動');
+    mapRow_(event, mirror, cfg, '無變動');
     return 'skip';
   }
 
@@ -110,7 +110,7 @@ function handleEvent_(event, cfg, dryRun) {
 
   if (mirror) {
     if (!dryRun) Calendar.Events.patch(resource, cfg.targetCal, mirror.id);
-    mapRow_(event, mergeForRow_(mirror, translated), cfg, dryRun ? '✏ 將更新' : '✏ 已更新');
+    mapRow_(event, mergeForRow_(mirror, translated), cfg, dryRun ? '將更新' : '已更新');
     return 'update';
   } else {
     var created = resource;
@@ -118,7 +118,7 @@ function handleEvent_(event, cfg, dryRun) {
       created = Calendar.Events.insert(resource, cfg.targetCal);
       linkBackToSource_(event, created.id, cfg);
     }
-    mapRow_(event, mergeForRow_(created, translated), cfg, dryRun ? '➕ 將新建' : '➕ 已新建');
+    mapRow_(event, mergeForRow_(created, translated), cfg, dryRun ? '將新建' : '已新建');
     return 'create';
   }
 }

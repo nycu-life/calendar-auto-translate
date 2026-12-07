@@ -41,12 +41,12 @@ Google Calendar → 該日曆「設定」→「整合日曆」→ **日曆 ID**
 
 | 屬性 | 必填 | 說明 |
 |------|:---:|------|
-| `SOURCE_CALENDAR_ID` | ✅ | 來源日曆 A 的 ID |
-| `TARGET_CALENDAR_ID` | ✅ | 目標日曆 B 的 ID（**建議另開一個新日曆**，避免和你平常的混在一起） |
+| `SOURCE_CALENDAR_ID` | 是 | 來源日曆 A 的 ID |
+| `TARGET_CALENDAR_ID` | 是 | 目標日曆 B 的 ID（**建議另開一個新日曆**，避免和你平常的混在一起） |
 | `TRANSLATOR` | | `google`（預設，免費）或 `openai` |
 | `TARGET_LANG` | | 目標語言。Google 用 `en`；OpenAI 用 `English`。預設已對應 |
 | `SOURCE_LANG` | | 來源語言，預設 `zh-TW`；填 `auto` 可自動偵測 |
-| `OPENAI_API_KEY` | △ | 只有 `TRANSLATOR=openai` 時需要 |
+| `OPENAI_API_KEY` | 選填 | 只有 `TRANSLATOR=openai` 時需要 |
 | `OPENAI_MODEL` | | 預設 `gpt-4o-mini` |
 | `PAST_DAYS` | | 第一次/重置後往回抓幾天，預設 `1` |
 

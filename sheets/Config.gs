@@ -1,9 +1,11 @@
 /**
- * 設定 — 從「設定」分頁的儲存格讀取，而不是指令碼屬性。
- * 行政人員直接在試算表上填即可。
+ * 設定 — 從「設定」分頁的儲存格讀取，行政人員直接在試算表上填即可。
  *
- * sync token 這種系統內部狀態仍存在 Script Properties（不給人看）。
+ * 例外：OPENAI_API_KEY 與 sync token 存在 Script Properties，不放試算表，
+ * 以免分享試算表時外洩金鑰。API key 請在「專案設定 → 指令碼屬性」設定。
  */
+
+var PROP = PropertiesService.getScriptProperties();
 
 var SHEET_CONFIG = '設定';
 var SHEET_MAP = '對照';
@@ -17,8 +19,7 @@ var CONFIG_ROWS = [
   ['TRANSLATOR', 'google', '翻譯引擎：google（免費）或 openai（GPT）'],
   ['TARGET_LANG', 'en', '目標語言。Google 用 en；OpenAI 用 English'],
   ['SOURCE_LANG', 'zh-TW', '來源語言，填 auto 可自動偵測'],
-  ['OPENAI_API_KEY', '', '只有 TRANSLATOR=openai 時需要'],
-  ['OPENAI_MODEL', 'gpt-4o-mini', 'OpenAI 模型'],
+  ['OPENAI_MODEL', 'gpt-4o-mini', 'OpenAI 模型（API key 請設在指令碼屬性 OPENAI_API_KEY）'],
   ['PAST_DAYS', '1', '第一次/重置後往回抓幾天']
 ];
 
@@ -37,8 +38,9 @@ function getConfig_() {
   if (!m.SOURCE_CALENDAR_ID) throw new Error('「設定」分頁缺少 SOURCE_CALENDAR_ID');
   if (!m.TARGET_CALENDAR_ID) throw new Error('「設定」分頁缺少 TARGET_CALENDAR_ID');
   var translator = (m.TRANSLATOR || 'google').toLowerCase();
-  if (translator === 'openai' && !m.OPENAI_API_KEY) {
-    throw new Error('TRANSLATOR=openai 需要在「設定」分頁填 OPENAI_API_KEY');
+  var openaiKey = PROP.getProperty('OPENAI_API_KEY') || '';
+  if (translator === 'openai' && !openaiKey) {
+    throw new Error('TRANSLATOR=openai 需要在「專案設定 → 指令碼屬性」設定 OPENAI_API_KEY');
   }
 
   return {
@@ -47,10 +49,8 @@ function getConfig_() {
     translator: translator,
     targetLang: m.TARGET_LANG || (translator === 'openai' ? 'English' : 'en'),
     sourceLang: m.SOURCE_LANG || 'zh-TW',
-    openaiKey: m.OPENAI_API_KEY || '',
+    openaiKey: openaiKey,
     openaiModel: m.OPENAI_MODEL || 'gpt-4o-mini',
     pastDays: parseInt(m.PAST_DAYS || '1', 10) || 1
   };
 }
-
-var PROP = PropertiesService.getScriptProperties();

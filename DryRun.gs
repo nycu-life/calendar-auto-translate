@@ -50,7 +50,7 @@ function dryRunN(limit) {
     if (event.status === 'cancelled') {
       if (mirror) {
         counts['delete']++;
-        lines.push('動作      : 🗑 DELETE 鏡像 ' + mirror.id + '（來源已取消/刪除）');
+        lines.push('動作      : DELETE 鏡像 ' + mirror.id + '（來源已取消/刪除）');
       } else {
         counts.skip++;
         lines.push('動作      : SKIP（來源已取消，且本來就沒有鏡像）');
@@ -66,7 +66,7 @@ function dryRunN(limit) {
 
     if (mirror && getPriv_(mirror, 'fullHash') === fullHash) {
       counts.skip++;
-      lines.push('動作      : ⏭ SKIP（內容完全沒變）');
+      lines.push('動作      : SKIP（內容完全沒變）');
       lines.push('綁定      : B.id=' + mirror.id + '  ← sourceId=' + getPriv_(mirror, 'sourceId'));
       lines.push('');
       continue;
@@ -79,12 +79,12 @@ function dryRunN(limit) {
 
     if (mirror) {
       counts.update++;
-      lines.push('動作      : ✏ UPDATE 鏡像 ' + mirror.id + (reused ? '（沿用舊譯文）' : '（重新翻譯）'));
+      lines.push('動作      : UPDATE 鏡像 ' + mirror.id + (reused ? '（沿用舊譯文）' : '（重新翻譯）'));
       lines.push('綁定      : A.mirrorId=' + (getPriv_(event, 'mirrorId') || '(尚未回寫)') +
                  '  ↔  B.sourceId=' + getPriv_(mirror, 'sourceId'));
     } else {
       counts.create++;
-      lines.push('動作      : ➕ CREATE 新鏡像（並回寫 A.mirrorId）');
+      lines.push('動作      : CREATE 新鏡像（並回寫 A.mirrorId）');
     }
     lines.push('B.summary : ' + translated.summary);
     if (event.description) {
@@ -104,6 +104,6 @@ function dryRunN(limit) {
 }
 
 function trunc_(s) {
-  s = String(s || '').replace(/\n/g, ' ⏎ ');
+  s = String(s || '').replace(/\n/g, ' / ');
   return s.length > 120 ? s.substring(0, 120) + '…' : s;
 }

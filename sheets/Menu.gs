@@ -7,16 +7,16 @@ var TRIGGER_FN = 'syncScheduled';
 /** 開啟試算表時自動建立選單。 */
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('📅 日曆翻譯')
-    .addItem('🔄 立即同步', 'menuSyncNow')
-    .addItem('👀 乾跑預覽（不寫入日曆）', 'menuDryRun')
+    .createMenu('日曆翻譯')
+    .addItem('立即同步', 'menuSyncNow')
+    .addItem('乾跑預覽（不寫入日曆）', 'menuDryRun')
     .addSeparator()
-    .addItem('⚙️ 開啟自動同步（每 10 分鐘）', 'menuInstallTrigger')
-    .addItem('⏹ 停止自動同步', 'menuRemoveTrigger')
-    .addItem('🔁 自動同步狀態', 'menuTriggerStatus')
+    .addItem('開啟自動同步（每 10 分鐘）', 'menuInstallTrigger')
+    .addItem('停止自動同步', 'menuRemoveTrigger')
+    .addItem('自動同步狀態', 'menuTriggerStatus')
     .addSeparator()
-    .addItem('♻️ 重置同步（下次做全量）', 'menuResetSync')
-    .addItem('🧱 初始化分頁', 'menuSetup')
+    .addItem('重置同步（下次做全量）', 'menuResetSync')
+    .addItem('初始化分頁', 'menuSetup')
     .addToUi();
 }
 
@@ -29,7 +29,7 @@ function menuSyncNow() {
   try {
     toast_('開始同步…');
     var r = runSync_(false);
-    toast_(r.msg || '完成', '✅ 同步完成');
+    toast_(r.msg || '完成', '同步完成');
   } catch (e) { alert_('同步失敗：\n' + e.message); }
 }
 
@@ -62,7 +62,7 @@ function menuTriggerStatus() {
   var on = ScriptApp.getProjectTriggers().some(function (t) {
     return t.getHandlerFunction() === TRIGGER_FN;
   });
-  alert_(on ? '✅ 自動同步：開啟中（每 10 分鐘）' : '⏹ 自動同步：未開啟');
+  alert_(on ? '自動同步：開啟中（每 10 分鐘）' : '自動同步：未開啟');
 }
 
 function removeSyncTriggers_() {
